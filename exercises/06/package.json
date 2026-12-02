@@ -1,0 +1,17 @@
+{
+  "name": "exercise-06",
+  "version": "1.0.0",
+  "description": "REST API to manage a list of books with Express and PostgreSQL",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env index.js",
+    "dev": "node --watch --env-file=.env index.js",
+    "seed": "node --env-file=.env db/populatedb.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0",
+    "zod": "^4.1.0"
+  }
+}
