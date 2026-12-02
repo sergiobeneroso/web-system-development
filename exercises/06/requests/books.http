@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:3000/books
+
+###
+GET {{baseUrl}}
+
+###
+GET {{baseUrl}}/1
+
+###
+GET {{baseUrl}}/999
+
+###
+GET {{baseUrl}}/abc
+
+###
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "El nombre del viento",
+  "author": "Patrick Rothfuss",
+  "year": 2007
+}
+
+###
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "Patrick Rothfuss",
+  "year": 2007
+}
+
+###
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "El nombre del viento",
+  "author": "Patrick Rothfuss",
+  "year": "2001"
+}
+
+###
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "El nombre del viento",
+  "author": "Patrick Rothfuss",
+  "year": 2001.5
+}
+
+###
+DELETE {{baseUrl}}/2
+
+###
+DELETE {{baseUrl}}/999
+
+###
+DELETE {{baseUrl}}/abc
+
+###
+GET http://localhost:3000/unknown
