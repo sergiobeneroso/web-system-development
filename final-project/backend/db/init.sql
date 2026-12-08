@@ -1,40 +1,40 @@
--- init.sql: creates the database schema (tables, relationships and constraints).
--- Docker runs it automatically the first time the container starts with an empty volume.
--- Tables are created in dependency order: a table can only reference tables that already exist.
+-- init.sql: crea el esquema de la base de datos (tablas, relaciones y restricciones).
+-- Docker lo ejecuta automáticamente la primera vez que arranca el contenedor con el volumen vacío.
+-- Las tablas se crean en orden de dependencia: una tabla solo puede referenciar tablas que ya existen.
 
--- users: one row per registered account
+-- users: una fila por cada cuenta registrada
 CREATE TABLE users (
-  id            SERIAL PRIMARY KEY,                  -- auto-increment numeric id
-  username      VARCHAR(30)  NOT NULL UNIQUE,        -- UNIQUE: no two users with the same name
-  email         VARCHAR(255) NOT NULL UNIQUE,        -- UNIQUE: no two users with the same email
-  password_hash TEXT         NOT NULL,               -- only the bcrypt hash is stored, never the password
-  created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()  -- filled in automatically when the row is inserted
+  id            SERIAL PRIMARY KEY,                  -- id numérico autoincremental
+  username      VARCHAR(30)  NOT NULL UNIQUE,        -- UNIQUE: no puede haber dos usuarios con el mismo nombre
+  email         VARCHAR(255) NOT NULL UNIQUE,        -- UNIQUE: no puede haber dos usuarios con el mismo email
+  password_hash TEXT         NOT NULL,               -- solo se guarda el hash de bcrypt, nunca la contraseña
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()  -- se rellena sola al insertar la fila
 );
 
--- workouts: main entity, each workout belongs to one user (relationship users 1:N workouts)
+-- workouts: entidad principal; cada entrenamiento pertenece a un usuario (relación users 1:N workouts)
 CREATE TABLE workouts (
   id           SERIAL PRIMARY KEY,
-  -- Foreign key to users. ON DELETE CASCADE: deleting a user also deletes their workouts (no orphan rows)
+  -- Clave foránea a users. ON DELETE CASCADE: al borrar un usuario se borran sus entrenamientos (sin filas huérfanas)
   user_id      INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  title        VARCHAR(100) NOT NULL,                    -- e.g. "Legs", "Upper A"
-  workout_date DATE         NOT NULL,                    -- the day of the session (no time needed)
-  duration_min INTEGER      CHECK (duration_min > 0),    -- optional; if present it must be positive
-  notes        TEXT,                                     -- optional free text
+  title        VARCHAR(100) NOT NULL,                    -- p. ej. "Legs", "Upper A"
+  workout_date DATE         NOT NULL,                    -- día de la sesión (no hace falta la hora)
+  duration_min INTEGER      CHECK (duration_min > 0),    -- opcional; si se indica, tiene que ser positiva
+  notes        TEXT,                                     -- texto libre opcional
   created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
-  updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now()       -- the UPDATE query will set it to now() on every edit
+  updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now()       -- la consulta UPDATE lo pone a now() en cada edición
 );
 
--- Index to speed up the most common query: "workouts of this user ordered by date"
+-- Índice para acelerar la consulta más habitual: "entrenamientos de este usuario ordenados por fecha"
 CREATE INDEX idx_workouts_user_date ON workouts (user_id, workout_date);
 
--- exercises: each exercise belongs to one workout (relationship workouts 1:N exercises)
+-- exercises: cada ejercicio pertenece a un entrenamiento (relación workouts 1:N exercises)
 CREATE TABLE exercises (
   id         SERIAL PRIMARY KEY,
-  -- Foreign key to workouts. ON DELETE CASCADE: deleting a workout also deletes its exercises
+  -- Clave foránea a workouts. ON DELETE CASCADE: al borrar un entrenamiento se borran sus ejercicios
   workout_id INTEGER      NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
-  name       VARCHAR(100) NOT NULL,                                -- e.g. "Squat"
-  sets       INTEGER      NOT NULL CHECK (sets > 0),               -- number of sets, at least 1
-  reps       INTEGER      NOT NULL CHECK (reps > 0),               -- reps per set, at least 1
-  weight_kg  NUMERIC(6,2) NOT NULL DEFAULT 0 CHECK (weight_kg >= 0), -- up to 9999.99 kg; 0 = bodyweight
-  notes      TEXT                                                  -- optional free text
+  name       VARCHAR(100) NOT NULL,                                -- p. ej. "Squat"
+  sets       INTEGER      NOT NULL CHECK (sets > 0),               -- número de series, al menos 1
+  reps       INTEGER      NOT NULL CHECK (reps > 0),               -- repeticiones por serie, al menos 1
+  weight_kg  NUMERIC(6,2) NOT NULL DEFAULT 0 CHECK (weight_kg >= 0), -- hasta 9999.99 kg; 0 = peso corporal
+  notes      TEXT                                                  -- texto libre opcional
 );
