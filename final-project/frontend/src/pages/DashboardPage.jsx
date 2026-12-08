@@ -47,7 +47,8 @@ const DashboardPage = () => {
       )}
 
       {!loading && !error && workouts.length > 0 && (
-        <ul className="card-list">
+        // card-grid: rejilla de 1 columna en el móvil, 2 en tablet y 3 en escritorio (index.css)
+        <ul className="card-list card-grid">
           {/* key: React necesita un identificador único por elemento para actualizar la lista */}
           {workouts.map((workout) => (
             <li key={workout.id} className="card">
