@@ -56,10 +56,16 @@ const AuthProvider = ({ children }) => {
     setUser(newUser);
   };
 
-  // Logout: solo en el frontend. Se borra el token y el usuario; el servidor no guarda sesión
+  // Logout: solo en el frontend (el servidor no guarda sesión, el JWT es stateless).
+  // Se borra el token y se RECARGA la app en /login, igual que hace el interceptor del 401.
+  // ¿Por qué no setUser(null) + navigate("/login")? Porque React pintaría primero "user = null"
+  // en la página actual (React Router aplica la navegación como transición, de prioridad baja),
+  // y ProtectedRoute redirigiría a /login guardando esa página en "from": el SIGUIENTE usuario
+  // que entrase acabaría en una página del anterior ("workout not found").
+  // Con la recarga no se toca el estado: la app arranca de cero, sin sesión ni datos del anterior.
   const logout = () => {
     clearSession();
-    setUser(null);
+    window.location.assign('/login');
   };
 
   // Todo lo que esté dentro de <AuthProvider> puede leer este valor con useAuth()

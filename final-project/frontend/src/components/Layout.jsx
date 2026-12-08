@@ -1,16 +1,9 @@
 // Layout.jsx: estructura común a todas las páginas (cabecera con navegación + contenido).
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 
 const Layout = () => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  // Logout: borra la sesión (AuthProvider) y lleva al login
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   return (
     <div className="app">
@@ -25,7 +18,8 @@ const Layout = () => {
           {user ? (
             <>
               <span className="nav-user">{user.username}</span>
-              <button type="button" className="button button-secondary" onClick={handleLogout}>
+              {/* Logout: borra la sesión y recarga en /login (ver AuthProvider.jsx) */}
+              <button type="button" className="button button-secondary" onClick={logout}>
                 Logout
               </button>
             </>
