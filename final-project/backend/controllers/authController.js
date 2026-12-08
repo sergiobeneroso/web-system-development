@@ -1,51 +1,41 @@
-// authController.js: register, login and "who am I". Validates with Zod, calls the model
-// and answers with the right HTTP status code.
+// authController.js: registro, login y "quién soy". Valida con Zod, llama al modelo
+// y responde con el código HTTP adecuado.
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { registerSchema, loginSchema } from '../schemas/authSchemas.js';
+import { validationError } from '../utils/validation.js';
 import { findUserByIdentifier, findUserById, createUser } from '../models/userModel.js';
 
-// bcrypt cost: 2^10 rounds. Slow on purpose, so brute-forcing stolen hashes is expensive
+// Coste de bcrypt: 2^10 rondas. Lento a propósito, para que probar contraseñas contra hashes robados salga caro
 const SALT_ROUNDS = 10;
 
-// Creates a signed JWT. The payload ({ id, username }) is readable by anyone (it is only
-// Base64), so it never contains the password. The signature with JWT_SECRET makes it
-// impossible to modify without being detected. It expires after 1 hour.
+// Crea un JWT firmado. El payload ({ id, username }) lo puede leer cualquiera (solo está en
+// Base64), así que nunca lleva la contraseña. La firma con JWT_SECRET hace imposible
+// modificarlo sin que se note. Caduca a la hora.
 const createToken = (user) => {
   return jwt.sign({ id: user.id, username: user.username }, process.env.JWT_SECRET, {
     expiresIn: '1h',
   });
 };
 
-// Turns Zod issues into a 400 response: first message + the list of fields that failed
-const validationError = (res, zodError) => {
-  return res.status(400).json({
-    error: zodError.issues[0].message,
-    details: zodError.issues.map((issue) => ({
-      field: issue.path.join('.'),
-      message: issue.message,
-    })),
-  });
-};
-
 // POST /api/auth/register
 export const register = async (req, res, next) => {
   try {
-    // 1. Validate the body (safeParse does not throw: it returns success/data/error)
+    // 1. Validar el body (safeParse no lanza excepciones: devuelve success/data/error)
     const result = registerSchema.safeParse(req.body);
     if (!result.success) {
       return validationError(res, result.error);
     }
     const { username, email, password } = result.data;
 
-    // 2. Hash the password (bcrypt adds a random salt automatically)
+    // 2. Hashear la contraseña (bcrypt añade una sal aleatoria automáticamente)
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // 3. Save the user and log them in directly by returning a token
+    // 3. Guardar el usuario y dejarlo ya logueado devolviendo un token
     const user = await createUser({ username, email, passwordHash });
     res.status(201).json({ token: createToken(user), user });
   } catch (error) {
-    // 23505 = unique_violation in Postgres: the username or the email is already taken
+    // 23505 = unique_violation en Postgres: el username o el email ya están en uso
     if (error.code === '23505') {
       const field = error.constraint === 'users_email_key' ? 'email' : 'username';
       return res.status(409).json({ error: `${field} already registered` });
@@ -63,18 +53,18 @@ export const login = async (req, res, next) => {
     }
     const { identifier, password } = result.data;
 
-    // Find the user and compare the password with the stored hash.
-    // If the user does not exist we skip compare (there is no hash to compare with).
+    // Buscar el usuario y comparar la contraseña con el hash guardado.
+    // Si el usuario no existe, no se llama a compare (no hay hash con el que comparar).
     const user = await findUserByIdentifier(identifier);
     const passwordCorrect = user ? await bcrypt.compare(password, user.password_hash) : false;
 
-    // Same generic message whether the user does not exist or the password is wrong,
-    // so an attacker cannot find out which usernames exist
+    // El mismo mensaje genérico tanto si el usuario no existe como si la contraseña es incorrecta,
+    // para que un atacante no pueda averiguar qué usuarios existen
     if (!passwordCorrect) {
       return res.status(401).json({ error: 'invalid username/email or password' });
     }
 
-    // Answer without password_hash
+    // Se responde sin password_hash
     res.status(200).json({
       token: createToken(user),
       user: { id: user.id, username: user.username, email: user.email },
@@ -84,10 +74,10 @@ export const login = async (req, res, next) => {
   }
 };
 
-// GET /api/auth/me (protected: authenticate has already put the token data in req.user)
+// GET /api/auth/me (protegida: authenticate ya ha puesto los datos del token en req.user)
 export const getMe = async (req, res, next) => {
   try {
-    // The token may be valid but the user may have been deleted in the meantime
+    // El token puede ser válido pero el usuario haber sido borrado mientras tanto
     const user = await findUserById(req.user.id);
     if (!user) {
       return res.status(401).json({ error: 'user no longer exists' });

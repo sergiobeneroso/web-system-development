@@ -1,37 +1,39 @@
-// index.js: entry point of the backend. Creates the Express app, registers the
-// middlewares and routes IN ORDER, and starts the server.
+// index.js: punto de entrada del backend. Crea la app de Express, registra los
+// middlewares y las rutas EN ORDEN y arranca el servidor.
 import express from 'express';
 import cors from 'cors';
 import healthRouter from './routes/healthRoutes.js';
 import authRouter from './routes/authRoutes.js';
+import workoutRouter from './routes/workoutRoutes.js';
 import { requestLogger } from './middlewares/requestLogger.js';
 import { unknownEndpoint } from './middlewares/unknownEndpoint.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 
-// 1. CORS first: lets the frontend (another origin, port 5173) call this API.
-//    Only the origin from .env is allowed, never '*'.
+// 1. CORS primero: permite que el frontend (otro origen, puerto 5173) llame a esta API.
+//    Solo se permite el origen del .env, nunca '*'.
 app.use(cors({ origin: process.env.CORS_ORIGIN }));
 
-// 2. Parses JSON bodies into req.body. Must go before the logger and the routes,
-//    otherwise req.body would be undefined there.
+// 2. Convierte los bodies JSON en req.body. Tiene que ir antes del logger y de las rutas;
+//    si no, ahí req.body sería undefined.
 app.use(express.json());
 
-// 3. Logs every request (after express.json() so the body can be printed)
+// 3. Registra cada petición (después de express.json() para poder imprimir el body)
 app.use(requestLogger);
 
-// 4. Routes of the API
+// 4. Rutas de la API
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/workouts', workoutRouter);
 
-// 5. Only reached if no route matched: 404 in JSON
+// 5. Solo se llega aquí si ninguna ruta coincidió: 404 en JSON
 app.use(unknownEndpoint);
 
-// 6. Error handler LAST: receives every error passed with next(error)
+// 6. Manejador de errores el ÚLTIMO: recibe todos los errores que se pasan con next(error)
 app.use(errorHandler);
 
-// The port comes from .env; 3001 as a fallback
+// El puerto viene del .env; 3001 si no está definido
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT} (${process.env.NODE_ENV})`);
