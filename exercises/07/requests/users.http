@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:3000
+@token = paste-here-the-token-from-login
+
+###
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "jaime",
+  "password": "supersecret123"
+}
+
+###
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "jaime",
+  "password": "anotherpassword"
+}
+
+###
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "jo",
+  "password": "supersecret123"
+}
+
+###
+POST {{baseUrl}}/signup
+Content-Type: application/json
+
+{
+  "username": "sergio",
+  "password": "short"
+}
+
+###
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "jaime",
+  "password": "supersecret123"
+}
+
+###
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "jaime",
+  "password": "wrongpassword"
+}
+
+###
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "nobody",
+  "password": "supersecret123"
+}
+
+###
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/profile
+
+###
+GET {{baseUrl}}/profile
+Authorization: Bearer this.is.not-a-valid-token
+
+###
+GET {{baseUrl}}/unknown
