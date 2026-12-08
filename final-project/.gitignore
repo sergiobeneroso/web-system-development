@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment files (secrets). The .env.example templates ARE committed.
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
