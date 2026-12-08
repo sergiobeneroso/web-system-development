@@ -3,6 +3,7 @@
 import express from 'express';
 import cors from 'cors';
 import healthRouter from './routes/healthRoutes.js';
+import authRouter from './routes/authRoutes.js';
 import { requestLogger } from './middlewares/requestLogger.js';
 import { unknownEndpoint } from './middlewares/unknownEndpoint.js';
 import { errorHandler } from './middlewares/errorHandler.js';
@@ -22,6 +23,7 @@ app.use(requestLogger);
 
 // 4. Routes of the API
 app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
 
 // 5. Only reached if no route matched: 404 in JSON
 app.use(unknownEndpoint);
