@@ -41,3 +41,50 @@ export const validateRegister = ({ username, email, password }) => {
 
   return errors;
 };
+
+// ---------- Entrenamientos y ejercicios (fase 8) ----------
+// Los valores llegan como TEXTO desde los inputs (incluso los type="number"),
+// por eso se convierten con Number() antes de comprobarlos.
+
+// true si el texto es un número entero entre min y max (ambos incluidos)
+const isIntegerBetween = (text, min, max) => {
+  const number = Number(text);
+  return text.trim() !== '' && Number.isInteger(number) && number >= min && number <= max;
+};
+
+// Entrenamiento: título obligatorio (máx. 100), fecha obligatoria, duración opcional (1–1440 min)
+export const validateWorkout = ({ title, workout_date, duration_min, notes }) => {
+  const errors = {};
+  if (!title.trim()) errors.title = 'Title is required';
+  else if (title.trim().length > 100) errors.title = 'Title must be at most 100 characters long';
+
+  // <input type="date"> siempre da "YYYY-MM-DD" o '' si está vacío
+  if (!workout_date) errors.workout_date = 'Date is required';
+
+  if (duration_min.trim() !== '' && !isIntegerBetween(duration_min, 1, 1440)) {
+    errors.duration_min = 'Duration must be a whole number of minutes between 1 and 1440';
+  }
+
+  if (notes.length > 1000) errors.notes = 'Notes must be at most 1000 characters long';
+  return errors;
+};
+
+// Ejercicio: nombre obligatorio, series 1–100, repeticiones 1–1000, peso opcional 0–9999.99
+export const validateExercise = ({ name, sets, reps, weight_kg, notes }) => {
+  const errors = {};
+  if (!name.trim()) errors.name = 'Name is required';
+  else if (name.trim().length > 100) errors.name = 'Name must be at most 100 characters long';
+
+  if (!isIntegerBetween(sets, 1, 100)) errors.sets = 'Sets must be a whole number between 1 and 100';
+  if (!isIntegerBetween(reps, 1, 1000)) errors.reps = 'Reps must be a whole number between 1 and 1000';
+
+  if (weight_kg.trim() !== '') {
+    const weight = Number(weight_kg);
+    if (Number.isNaN(weight) || weight < 0 || weight > 9999.99) {
+      errors.weight_kg = 'Weight must be a number between 0 and 9999.99';
+    }
+  }
+
+  if (notes.length > 1000) errors.notes = 'Notes must be at most 1000 characters long';
+  return errors;
+};
