@@ -8,6 +8,7 @@ import {
   updateWorkout,
   deleteWorkout,
 } from '../controllers/workoutController.js';
+import { createExercise } from '../controllers/exerciseController.js';
 
 const workoutRouter = Router();
 
@@ -20,5 +21,8 @@ workoutRouter.get('/:id', getWorkout);       // leer uno
 workoutRouter.post('/', createWorkout);      // crear
 workoutRouter.put('/:id', updateWorkout);    // editar
 workoutRouter.delete('/:id', deleteWorkout); // borrar
+
+// Ruta anidada: añadir un ejercicio DENTRO del entrenamiento :id
+workoutRouter.post('/:id/exercises', createExercise);
 
 export default workoutRouter;

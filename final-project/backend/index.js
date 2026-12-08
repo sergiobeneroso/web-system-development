@@ -5,6 +5,7 @@ import cors from 'cors';
 import healthRouter from './routes/healthRoutes.js';
 import authRouter from './routes/authRoutes.js';
 import workoutRouter from './routes/workoutRoutes.js';
+import exerciseRouter from './routes/exerciseRoutes.js';
 import { requestLogger } from './middlewares/requestLogger.js';
 import { unknownEndpoint } from './middlewares/unknownEndpoint.js';
 import { errorHandler } from './middlewares/errorHandler.js';
@@ -26,6 +27,7 @@ app.use(requestLogger);
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/workouts', workoutRouter);
+app.use('/api/exercises', exerciseRouter);
 
 // 5. Solo se llega aquí si ninguna ruta coincidió: 404 en JSON
 app.use(unknownEndpoint);
