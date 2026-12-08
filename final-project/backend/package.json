@@ -1,0 +1,17 @@
+{
+  "name": "workout-journal-backend",
+  "version": "1.0.0",
+  "description": "REST API for the workout journal (Express + PostgreSQL)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=.env index.js",
+    "start": "node --env-file=.env index.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
