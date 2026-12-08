@@ -1,31 +1,31 @@
-// userModel.js: the only place with SQL for the users table.
-// Every query is PARAMETERIZED ($1, $2...): pg sends the values separately from the SQL text,
-// so a value like "' OR 1=1 --" is treated as plain data and can never change the query.
+// userModel.js: el único sitio con SQL de la tabla users.
+// Todas las consultas son PARAMETRIZADAS ($1, $2...): pg envía los valores por separado del texto SQL,
+// así que un valor como "' OR 1=1 --" se trata como un dato normal y nunca puede cambiar la consulta.
 import pool from '../db/pool.js';
 
-// Columns that are safe to send to the client (never password_hash)
+// Columnas que se pueden enviar al cliente sin peligro (nunca password_hash)
 const PUBLIC_COLUMNS = 'id, username, email, created_at';
 
-// Used by login: finds a user by username OR email. It is the only query that returns
-// password_hash, because the controller needs it for bcrypt.compare.
+// La usa el login: busca un usuario por username O por email. Es la única consulta que devuelve
+// password_hash, porque el controlador lo necesita para bcrypt.compare.
 export const findUserByIdentifier = async (identifier) => {
   const result = await pool.query(
     'SELECT id, username, email, password_hash FROM users WHERE username = $1 OR email = LOWER($1)',
     [identifier]
   );
-  // rows is an array; [0] is the user or undefined if there is none
+  // rows es un array; [0] es el usuario, o undefined si no hay ninguno
   return result.rows[0] || null;
 };
 
-// Used by GET /api/auth/me: finds a user by id, without the hash
+// La usa GET /api/auth/me: busca un usuario por id, sin el hash
 export const findUserById = async (id) => {
   const result = await pool.query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1`, [id]);
   return result.rows[0] || null;
 };
 
-// Used by register: inserts the user and returns it (RETURNING avoids a second SELECT).
-// If the username or email already exists, Postgres throws error code 23505 (unique violation),
-// which the controller turns into a 409.
+// La usa el registro: inserta el usuario y lo devuelve (RETURNING evita un segundo SELECT).
+// Si el username o el email ya existen, Postgres lanza el error 23505 (unique violation),
+// que el controlador convierte en un 409.
 export const createUser = async ({ username, email, passwordHash }) => {
   const result = await pool.query(
     `INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING ${PUBLIC_COLUMNS}`,

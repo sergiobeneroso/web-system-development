@@ -1,10 +1,10 @@
-// requestLogger.js: prints every incoming request to the console (method, path and body).
+// requestLogger.js: imprime en consola cada petición que llega (método, ruta y body).
 
-// Body fields that must never appear in the logs
+// Campos del body que nunca deben aparecer en los logs
 const SENSITIVE_FIELDS = ['password'];
 
 export const requestLogger = (req, res, next) => {
-  // Copy of the body with the sensitive fields hidden (the original req.body is not modified)
+  // Copia del body con los campos sensibles ocultos (el req.body original no se modifica)
   const safeBody = { ...req.body };
   for (const field of SENSITIVE_FIELDS) {
     if (field in safeBody) {
@@ -17,6 +17,6 @@ export const requestLogger = (req, res, next) => {
   console.log('Body:  ', safeBody);
   console.log('---');
 
-  // Passes control to the next middleware; without next() the request would hang
+  // Pasa el control al siguiente middleware; sin next() la petición se quedaría colgada
   next();
 };

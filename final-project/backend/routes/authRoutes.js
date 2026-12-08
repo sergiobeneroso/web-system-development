@@ -1,15 +1,15 @@
-// authRoutes.js: URLs of authentication, mounted at /api/auth in index.js.
+// authRoutes.js: URLs de autenticación, montadas en /api/auth en index.js.
 import { Router } from 'express';
 import { register, login, getMe } from '../controllers/authController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 
 const authRouter = Router();
 
-// Public routes: anyone can register or log in
+// Rutas públicas: cualquiera puede registrarse o iniciar sesión
 authRouter.post('/register', register);
 authRouter.post('/login', login);
 
-// Protected route: authenticate runs first and only calls getMe if the token is valid
+// Ruta protegida: primero se ejecuta authenticate, y solo llama a getMe si el token es válido
 authRouter.get('/me', authenticate, getMe);
 
 export default authRouter;

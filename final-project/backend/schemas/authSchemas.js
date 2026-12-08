@@ -1,9 +1,9 @@
-// authSchemas.js: Zod schemas that validate the body of the auth requests.
-// This is the SECURITY validation: the frontend one can be skipped with curl/Postman.
+// authSchemas.js: esquemas de Zod que validan el body de las peticiones de autenticación.
+// Esta es la validación de SEGURIDAD: la del frontend se puede saltar con curl o Postman.
 import { z } from 'zod';
 
-// Password rules: min 8 characters, at least one uppercase, one lowercase and one number.
-// Max 72 because bcrypt only uses the first 72 bytes of the password.
+// Reglas de la contraseña: mínimo 8 caracteres, al menos una mayúscula, una minúscula y un número.
+// Máximo 72 porque bcrypt solo usa los primeros 72 bytes de la contraseña.
 const passwordSchema = z
   .string()
   .min(8, 'Password must be at least 8 characters long')
@@ -14,18 +14,18 @@ const passwordSchema = z
 
 // POST /api/auth/register
 export const registerSchema = z.object({
-  // trim() removes surrounding spaces; max 30 matches VARCHAR(30) in the database
+  // trim() quita los espacios de los extremos; el máximo de 30 coincide con VARCHAR(30) en la base de datos
   username: z
     .string()
     .trim()
     .min(3, 'Username must be at least 3 characters long')
     .max(30, 'Username must be at most 30 characters long'),
-  // Emails are stored in lowercase so "Demo@Example.com" and "demo@example.com" are the same
+  // Los emails se guardan en minúsculas, así "Demo@Example.com" y "demo@example.com" son el mismo
   email: z.email('Email must be a valid email address').trim().toLowerCase().max(255),
   password: passwordSchema,
 });
 
-// POST /api/auth/login: "identifier" can be the username OR the email
+// POST /api/auth/login: "identifier" puede ser el username O el email
 export const loginSchema = z.object({
   identifier: z.string().trim().min(1, 'Username or email is required'),
   password: z.string().min(1, 'Password is required'),

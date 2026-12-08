@@ -1,12 +1,12 @@
-# Dependencies
+# Dependencias (se regeneran con npm install)
 node_modules/
 
-# Environment files (secrets). The .env.example templates ARE committed.
+# Ficheros de entorno con secretos. Las plantillas .env.example SÍ se suben.
 .env
 .env.local
 .env.*.local
 
-# Build output
+# Resultado del build de producción
 dist/
 
 # Logs
@@ -14,7 +14,7 @@ logs/
 *.log
 npm-debug.log*
 
-# Editor / OS
+# Ficheros del editor y del sistema operativo
 .vscode/
 .DS_Store
 Thumbs.db
