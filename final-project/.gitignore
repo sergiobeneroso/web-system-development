@@ -1,0 +1,9 @@
+# Dependencias
+node_modules/
+
+# Secretos (las variables de entorno del backend)
+.env
+
+# Base de datos local y build del frontend
+*.sqlite
+dist/
