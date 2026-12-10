@@ -1,20 +1,9 @@
-# Dependencias (se regeneran con npm install)
+# Dependencias
 node_modules/
 
-# Ficheros de entorno con secretos. Las plantillas .env.example SÍ se suben.
+# Secretos (las variables de entorno del backend)
 .env
-.env.local
-.env.*.local
 
-# Resultado del build de producción
+# Base de datos local y build del frontend
+*.sqlite
 dist/
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-
-# Ficheros del editor y del sistema operativo
-.vscode/
-.DS_Store
-Thumbs.db

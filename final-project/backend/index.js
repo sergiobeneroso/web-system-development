@@ -1,42 +1,37 @@
-// index.js: punto de entrada del backend. Crea la app de Express, registra los
-// middlewares y las rutas EN ORDEN y arranca el servidor.
 import express from 'express';
 import cors from 'cors';
-import healthRouter from './routes/healthRoutes.js';
-import authRouter from './routes/authRoutes.js';
-import workoutRouter from './routes/workoutRoutes.js';
-import exerciseRouter from './routes/exerciseRoutes.js';
-import { requestLogger } from './middlewares/requestLogger.js';
-import { unknownEndpoint } from './middlewares/unknownEndpoint.js';
-import { errorHandler } from './middlewares/errorHandler.js';
+import routes from './routes.js';
 
 const app = express();
 
-// 1. CORS primero: permite que el frontend (otro origen, puerto 5173) llame a esta API.
-//    Solo se permite el origen del .env, nunca '*'.
+// Middleware de logging: método, URL, código de respuesta y tiempo (va primero para registrarlo todo)
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => console.log(`${req.method} ${req.originalUrl} ${res.statusCode} - ${Date.now() - start} ms`));
+  next();
+});
+
+// CORS: solo acepta peticiones del frontend indicado en .env
 app.use(cors({ origin: process.env.CORS_ORIGIN }));
 
-// 2. Convierte los bodies JSON en req.body. Tiene que ir antes del logger y de las rutas;
-//    si no, ahí req.body sería undefined.
+// Convierte el cuerpo JSON de las peticiones en req.body
 app.use(express.json());
 
-// 3. Registra cada petición (después de express.json() para poder imprimir el body)
-app.use(requestLogger);
+app.use('/api', routes);
 
-// 4. Rutas de la API
-app.use('/api/health', healthRouter);
-app.use('/api/auth', authRouter);
-app.use('/api/workouts', workoutRouter);
-app.use('/api/exercises', exerciseRouter);
+// Cualquier otra URL: 404
+app.use((req, res) => res.status(404).json({ error: 'Endpoint not found' }));
 
-// 5. Solo se llega aquí si ninguna ruta coincidió: 404 en JSON
-app.use(unknownEndpoint);
+// Middleware de errores (Express lo reconoce porque tiene 4 parámetros)
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status ?? 500; // p. ej. 400 si el JSON del cuerpo está mal formado
+  // En producción no enseñamos el detalle de los errores internos
+  const message = status === 500 && process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message;
+  res.status(status).json({ error: message });
+});
 
-// 6. Manejador de errores el ÚLTIMO: recibe todos los errores que se pasan con next(error)
-app.use(errorHandler);
-
-// El puerto viene del .env; 3001 si no está definido
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT} (${process.env.NODE_ENV})`);
+app.listen(process.env.PORT, (err) => {
+  if (err) throw err; // p. ej. el puerto ya está ocupado
+  console.log(`API running on http://localhost:${process.env.PORT} (${process.env.NODE_ENV})`);
 });

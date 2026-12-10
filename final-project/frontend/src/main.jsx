@@ -1,18 +1,25 @@
-// main.jsx: punto de entrada del frontend. Monta React dentro de <div id="root"> de index.html.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router-dom';
-import AuthProvider from './context/AuthProvider.jsx';
-import router from './router.jsx';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
+import AuthPage from './AuthPage.jsx';
+import Dashboard from './Dashboard.jsx';
+import { getToken } from './api.js';
 import './index.css';
 
+// Ruta protegida: si no hay token, redirige al login
+const Protected = ({ children }) => (getToken() ? children : <Navigate to="/login" replace />);
+
+// Rutas del cliente: cambian de página sin recargar
 createRoot(document.getElementById('root')).render(
-  // StrictMode: en desarrollo ayuda a detectar errores (por ejemplo, ejecuta los efectos dos veces)
   <StrictMode>
-    {/* AuthProvider envuelve al router, así todas las páginas pueden usar useAuth() */}
-    <AuthProvider>
-      {/* RouterProvider pinta la página que corresponde a la URL actual */}
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <BrowserRouter>
+      <Routes>
+        {/* key: al cambiar entre login y registro, el formulario empieza vacío */}
+        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/" element={<Protected><Dashboard /></Protected>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   </StrictMode>
 );
